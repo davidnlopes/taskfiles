@@ -1,7 +1,5 @@
 version: '3'
 
-# Defaults are task-level vars for the reason given in terraform.yml.
-
 tasks:
   install:
     desc: Install locked dependencies with npm ci
