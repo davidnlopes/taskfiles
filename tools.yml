@@ -208,31 +208,6 @@ tasks:
         install -m 0755 "$tmp/chainsaw" {{.dir}}/chainsaw
         rm -rf "$tmp"
 
-  # ansible-lint pulls in the ansible-core it lints against, so the venv holds both pinned in one file.
-  # shellcheck comes as a wheel because the runners have no xz to unpack its release tarball.
-  install-python-linters:
-    desc: Install TOOLS_PYTHON_REQUIREMENTS into TOOLS_DIR/.venv and link TOOLS_PYTHON_LINKS into TOOLS_DIR
-    run: when_changed
-    vars:
-      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
-      TOOLS_PYTHON_BIN: '{{.TOOLS_PYTHON_BIN | default "python3"}}'
-      TOOLS_PYTHON_REQUIREMENTS: '{{.TOOLS_PYTHON_REQUIREMENTS | default (printf "%s/tools-requirements.txt" .TASKFILE_DIR)}}'
-      TOOLS_PYTHON_LINKS: '{{.TOOLS_PYTHON_LINKS | default "yamllint ansible-lint shellcheck"}}'
-      dir: '{{q .TOOLS_DIR}}'
-    sources:
-      - '{{.TOOLS_PYTHON_REQUIREMENTS}}'
-    generates:
-      - '{{.TOOLS_DIR}}/.venv/pyvenv.cfg'
-    status:
-      - for link in {{.TOOLS_PYTHON_LINKS}}; do test -x {{.dir}}/"$link" || exit 1; done
-    cmds:
-      - mkdir -p {{.dir}}
-      - '{{.TOOLS_PYTHON_BIN}} -m venv {{.dir}}/.venv'
-      - '{{.dir}}/.venv/bin/pip install --quiet --require-virtualenv -r {{q .TOOLS_PYTHON_REQUIREMENTS}}'
-      - for:
-          var: TOOLS_PYTHON_LINKS
-        cmd: ln -sfn .venv/bin/{{q .ITEM}} {{.dir}}/{{q .ITEM}}
-
   install-krr:
     desc: Install the pinned krr into TOOLS_DIR
     run: when_changed

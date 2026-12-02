@@ -302,7 +302,7 @@ The variables avoid names that the Docker CLI reads from the environment. For ex
 
 ## Tools (`tools.yml`)
 
-`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, `unzip`, and, for the Python linters, Python 3 with `venv`.
+`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, and `unzip`.
 
 Include it with `flatten: true`, depend on the tools a task needs, and call them from `TOOLS_DIR`:
 
@@ -339,7 +339,6 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `install-actionlint` | Install actionlint `TOOLS_ACTIONLINT_VERSION`. |
 | `install-chainsaw` | Install Chainsaw `TOOLS_CHAINSAW_VERSION`. |
 | `install-krr` | Install krr `TOOLS_KRR_VERSION`. krr publishes builds for Linux amd64 and macOS only. |
-| `install-python-linters` | Create a virtual environment at `TOOLS_DIR/.venv`, install `TOOLS_PYTHON_REQUIREMENTS` into it, and link each `TOOLS_PYTHON_LINKS` executable into `TOOLS_DIR`. |
 
 ### Tools variables
 
@@ -359,10 +358,5 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `TOOLS_ACTIONLINT_VERSION` | `1.7.12` | actionlint version. |
 | `TOOLS_CHAINSAW_VERSION` | `0.2.15` | Chainsaw version. |
 | `TOOLS_KRR_VERSION` | `1.31.3` | krr version. |
-| `TOOLS_PYTHON_BIN` | `python3` | Python that creates the virtual environment. |
-| `TOOLS_PYTHON_REQUIREMENTS` | `tools-requirements.txt` in this repository | pip requirements file. The default pins yamllint, ansible-lint, ansible-core, and ShellCheck. |
-| `TOOLS_PYTHON_LINKS` | `yamllint ansible-lint shellcheck` | Space-separated executables from the virtual environment to link into `TOOLS_DIR`. |
 
 Set a version the same way as any other variable, for example `TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.34.2"}}'` in the `vars` of the include.
-
-`install-python-linters` reinstalls when the requirements file changes or a linked executable is missing. Other executables in the virtual environment, such as `ansible-playbook`, are not linked. Call them from `TOOLS_DIR/.venv/bin`.
