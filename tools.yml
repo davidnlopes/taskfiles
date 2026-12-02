@@ -1,0 +1,233 @@
+version: '3'
+
+# Defaults are task-level vars for the reason given in terraform.yml.
+
+tasks:
+  install-helm:
+    desc: Install the pinned helm into TOOLS_DIR
+    run: when_changed
+    vars: &vars
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_HELM_VERSION: '{{.TOOLS_HELM_VERSION | default "3.21.3"}}'
+      TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.33.13"}}'
+      TOOLS_FLUX_VERSION: '{{.TOOLS_FLUX_VERSION | default "2.9.4"}}'
+      TOOLS_YQ_VERSION: '{{.TOOLS_YQ_VERSION | default "4.53.6"}}'
+      TOOLS_TERRAFORM_VERSION: '{{.TOOLS_TERRAFORM_VERSION | default "1.15.9"}}'
+      TOOLS_PACKER_VERSION: '{{.TOOLS_PACKER_VERSION | default "1.16.0"}}'
+      TOOLS_TALOSCTL_VERSION: '{{.TOOLS_TALOSCTL_VERSION | default "1.13.9"}}'
+      TOOLS_KRR_VERSION: '{{.TOOLS_KRR_VERSION | default "1.31.3"}}'
+      # renovate: datasource=github-releases depName=kubernetes-sigs/kind
+      TOOLS_KIND_VERSION: '{{.TOOLS_KIND_VERSION | default "0.33.0"}}'
+      # renovate: datasource=github-releases depName=terraform-linters/tflint
+      TOOLS_TFLINT_VERSION: '{{.TOOLS_TFLINT_VERSION | default "0.66.0"}}'
+      # renovate: datasource=github-releases depName=yannh/kubeconform
+      TOOLS_KUBECONFORM_VERSION: '{{.TOOLS_KUBECONFORM_VERSION | default "0.8.0"}}'
+      # renovate: datasource=github-releases depName=rhysd/actionlint
+      TOOLS_ACTIONLINT_VERSION: '{{.TOOLS_ACTIONLINT_VERSION | default "1.7.12"}}'
+      # renovate: datasource=github-releases depName=kyverno/chainsaw
+      TOOLS_CHAINSAW_VERSION: '{{.TOOLS_CHAINSAW_VERSION | default "0.2.15"}}'
+      TOOLS_PYTHON_BIN: '{{.TOOLS_PYTHON_BIN | default "python3"}}'
+      TOOLS_PYTHON_REQUIREMENTS: '{{.TOOLS_PYTHON_REQUIREMENTS | default (printf "%s/tools-requirements.txt" .TASKFILE_DIR)}}'
+      TOOLS_PYTHON_LINKS: '{{.TOOLS_PYTHON_LINKS | default "yamllint ansible-lint shellcheck"}}'
+      dir: '{{q .TOOLS_DIR}}'
+      krr_build: '{{if eq OS "linux"}}{{if eq ARCH "amd64"}}ubuntu-latest{{end}}{{else if eq OS "darwin"}}{{if eq ARCH "arm64"}}macos-latest{{else}}macos-15-intel{{end}}{{end}}'
+    status:
+      - '{{.dir}}/helm version --short | grep -q "^v{{.TOOLS_HELM_VERSION}}"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/helm.tar.gz" "https://get.helm.sh/helm-v{{.TOOLS_HELM_VERSION}}-{{OS}}-{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/helm.tar.gz" -C "$tmp" "{{OS}}-{{ARCH}}/helm"
+        install -m 0755 "$tmp/{{OS}}-{{ARCH}}/helm" {{.dir}}/helm
+        rm -rf "$tmp"
+
+  install-kubectl:
+    desc: Install the pinned kubectl into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/kubectl version --client | grep -q "Client Version. v{{.TOOLS_KUBECTL_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - curl -fsSL -o {{.dir}}/kubectl "https://dl.k8s.io/release/v{{.TOOLS_KUBECTL_VERSION}}/bin/{{OS}}/{{ARCH}}/kubectl"
+      - chmod 0755 {{.dir}}/kubectl
+
+  install-flux:
+    desc: Install the pinned flux CLI into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/flux --version | grep -q "flux version {{.TOOLS_FLUX_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/flux.tar.gz" "https://github.com/fluxcd/flux2/releases/download/v{{.TOOLS_FLUX_VERSION}}/flux_{{.TOOLS_FLUX_VERSION}}_{{OS}}_{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/flux.tar.gz" -C "$tmp" flux
+        install -m 0755 "$tmp/flux" {{.dir}}/flux
+        rm -rf "$tmp"
+
+  install-yq:
+    desc: Install the pinned yq into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/yq --version | grep -q "version v{{.TOOLS_YQ_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - curl -fsSL -o {{.dir}}/yq "https://github.com/mikefarah/yq/releases/download/v{{.TOOLS_YQ_VERSION}}/yq_{{OS}}_{{ARCH}}"
+      - chmod 0755 {{.dir}}/yq
+
+  install-terraform:
+    desc: Install the pinned terraform into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/terraform version | grep -q "^Terraform v{{.TOOLS_TERRAFORM_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/terraform.zip" "https://releases.hashicorp.com/terraform/{{.TOOLS_TERRAFORM_VERSION}}/terraform_{{.TOOLS_TERRAFORM_VERSION}}_{{OS}}_{{ARCH}}.zip"
+        unzip -oq "$tmp/terraform.zip" -d "$tmp"
+        install -m 0755 "$tmp/terraform" {{.dir}}/terraform
+        rm -rf "$tmp"
+
+  install-packer:
+    desc: Install the pinned packer into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/packer version | grep -q "^Packer v{{.TOOLS_PACKER_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/packer.zip" "https://releases.hashicorp.com/packer/{{.TOOLS_PACKER_VERSION}}/packer_{{.TOOLS_PACKER_VERSION}}_{{OS}}_{{ARCH}}.zip"
+        unzip -oq "$tmp/packer.zip" -d "$tmp"
+        install -m 0755 "$tmp/packer" {{.dir}}/packer
+        rm -rf "$tmp"
+
+  install-talosctl:
+    desc: Install the pinned talosctl into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/talosctl version --client --short | grep -q "v{{.TOOLS_TALOSCTL_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - curl -fsSL -o {{.dir}}/talosctl "https://github.com/siderolabs/talos/releases/download/v{{.TOOLS_TALOSCTL_VERSION}}/talosctl-{{OS}}-{{ARCH}}"
+      - chmod 0755 {{.dir}}/talosctl
+
+  install-kind:
+    desc: Install the pinned kind into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/kind version | grep -q "^kind v{{.TOOLS_KIND_VERSION}} "'
+    cmds:
+      - mkdir -p {{.dir}}
+      - curl -fsSL -o {{.dir}}/kind "https://github.com/kubernetes-sigs/kind/releases/download/v{{.TOOLS_KIND_VERSION}}/kind-{{OS}}-{{ARCH}}"
+      - chmod 0755 {{.dir}}/kind
+
+  install-tflint:
+    desc: Install the pinned tflint into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/tflint --version | grep -q "^TFLint version {{.TOOLS_TFLINT_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/tflint.zip" "https://github.com/terraform-linters/tflint/releases/download/v{{.TOOLS_TFLINT_VERSION}}/tflint_{{OS}}_{{ARCH}}.zip"
+        unzip -oq "$tmp/tflint.zip" -d "$tmp"
+        install -m 0755 "$tmp/tflint" {{.dir}}/tflint
+        rm -rf "$tmp"
+
+  install-kubeconform:
+    desc: Install the pinned kubeconform into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/kubeconform -v | grep -q "^v{{.TOOLS_KUBECONFORM_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/kubeconform.tar.gz" "https://github.com/yannh/kubeconform/releases/download/v{{.TOOLS_KUBECONFORM_VERSION}}/kubeconform-{{OS}}-{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/kubeconform.tar.gz" -C "$tmp" kubeconform
+        install -m 0755 "$tmp/kubeconform" {{.dir}}/kubeconform
+        rm -rf "$tmp"
+
+  install-actionlint:
+    desc: Install the pinned actionlint into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/actionlint -version | head -1 | grep -qx "{{.TOOLS_ACTIONLINT_VERSION}}"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/actionlint.tar.gz" "https://github.com/rhysd/actionlint/releases/download/v{{.TOOLS_ACTIONLINT_VERSION}}/actionlint_{{.TOOLS_ACTIONLINT_VERSION}}_{{OS}}_{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/actionlint.tar.gz" -C "$tmp" actionlint
+        install -m 0755 "$tmp/actionlint" {{.dir}}/actionlint
+        rm -rf "$tmp"
+
+  install-chainsaw:
+    desc: Install the pinned chainsaw into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/chainsaw version | grep -q "{{.TOOLS_CHAINSAW_VERSION}}"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/chainsaw.tar.gz" "https://github.com/kyverno/chainsaw/releases/download/v{{.TOOLS_CHAINSAW_VERSION}}/chainsaw_{{OS}}_{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/chainsaw.tar.gz" -C "$tmp" chainsaw
+        install -m 0755 "$tmp/chainsaw" {{.dir}}/chainsaw
+        rm -rf "$tmp"
+
+  # ansible-lint pulls in the ansible-core it lints against, so the venv holds both pinned in one file.
+  # shellcheck comes as a wheel because the runners have no xz to unpack its release tarball.
+  install-python-linters:
+    desc: Install TOOLS_PYTHON_REQUIREMENTS into TOOLS_DIR/.venv and link TOOLS_PYTHON_LINKS into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    sources:
+      - '{{.TOOLS_PYTHON_REQUIREMENTS}}'
+    generates:
+      - '{{.TOOLS_DIR}}/.venv/pyvenv.cfg'
+    status:
+      - for link in {{.TOOLS_PYTHON_LINKS}}; do test -x {{.dir}}/"$link" || exit 1; done
+    cmds:
+      - mkdir -p {{.dir}}
+      - '{{.TOOLS_PYTHON_BIN}} -m venv {{.dir}}/.venv'
+      - '{{.dir}}/.venv/bin/pip install --quiet --require-virtualenv -r {{q .TOOLS_PYTHON_REQUIREMENTS}}'
+      - for:
+          var: TOOLS_PYTHON_LINKS
+        cmd: ln -sfn .venv/bin/{{q .ITEM}} {{.dir}}/{{q .ITEM}}
+
+  install-krr:
+    desc: Install the pinned krr into TOOLS_DIR
+    run: when_changed
+    vars: *vars
+    status:
+      - '{{.dir}}/krr version | grep -q "^v{{.TOOLS_KRR_VERSION}}$"'
+    preconditions:
+      - sh: '{{if .krr_build}}true{{else}}false{{end}}'
+        msg: krr publishes no release build for {{OS}}/{{ARCH}}.
+    cmds:
+      - mkdir -p {{.dir}}
+      # The release is a PyInstaller directory: the krr executable needs its _internal/ beside it.
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/krr.zip" "https://github.com/robusta-dev/krr/releases/download/v{{.TOOLS_KRR_VERSION}}/krr-{{.krr_build}}-v{{.TOOLS_KRR_VERSION}}.zip"
+        unzip -oq "$tmp/krr.zip" -d "$tmp"
+        rm -rf {{.dir}}/.krr
+        mv "$tmp/krr" {{.dir}}/.krr
+        ln -sfn .krr/krr {{.dir}}/krr
+        rm -rf "$tmp"

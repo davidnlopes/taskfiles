@@ -49,7 +49,7 @@ task tf:plan TERRAFORM_VAR_FILES=configs/dev.tfvars
 task tf:apply TERRAFORM_AUTO_APPROVE=true
 ```
 
-You choose each namespace in `includes`. This README uses `tf` and `go`, and it uses `docker` for the Docker vertical.
+You choose each namespace in `includes`. This README uses `tf` and `go`, `docker` for the Docker vertical, and a flattened include for the tools vertical.
 
 ### Conventions
 
@@ -299,3 +299,70 @@ task docker:build DOCKER_TAGS=1.2.0 DOCKER_BUILD_PLATFORMS="linux/amd64 linux/ar
 | `DOCKER_PUSH_FLAGS` | (empty) | Extra flags for `docker push`, for example `--quiet`. |
 
 The variables avoid names that the Docker CLI reads from the environment. For example, `DOCKER_CONTEXT` selects a Docker context, so the build context variable is `DOCKER_BUILD_CONTEXT`.
+
+## Tools (`tools.yml`)
+
+`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, `unzip`, and, for the Python linters, Python 3 with `venv`.
+
+Include it with `flatten: true`, depend on the tools a task needs, and call them from `TOOLS_DIR`:
+
+```yaml
+includes:
+  tools:
+    taskfile: .taskfiles/tools.yml
+    flatten: true
+
+tasks:
+  lint:
+    deps: [install-tflint, install-actionlint]
+    cmds:
+      - '{{.ROOT_DIR}}/bin/tflint --recursive'
+      - '{{.ROOT_DIR}}/bin/actionlint'
+```
+
+Call the tools by path. When `PATH` is already set in the environment, Task keeps that value and ignores a `PATH` in a Taskfile's `env`.
+
+In an included Taskfile, refer to the tasks from the root namespace, for example `deps: [':install-kubectl']`.
+
+| Task | Description |
+| --- | --- |
+| `install-helm` | Install Helm `TOOLS_HELM_VERSION`. |
+| `install-kubectl` | Install kubectl `TOOLS_KUBECTL_VERSION`. |
+| `install-flux` | Install the Flux CLI `TOOLS_FLUX_VERSION`. |
+| `install-yq` | Install yq `TOOLS_YQ_VERSION`. |
+| `install-terraform` | Install Terraform `TOOLS_TERRAFORM_VERSION`. |
+| `install-packer` | Install Packer `TOOLS_PACKER_VERSION`. |
+| `install-talosctl` | Install talosctl `TOOLS_TALOSCTL_VERSION`. |
+| `install-kind` | Install kind `TOOLS_KIND_VERSION`. |
+| `install-tflint` | Install TFLint `TOOLS_TFLINT_VERSION`. |
+| `install-kubeconform` | Install kubeconform `TOOLS_KUBECONFORM_VERSION`. |
+| `install-actionlint` | Install actionlint `TOOLS_ACTIONLINT_VERSION`. |
+| `install-chainsaw` | Install Chainsaw `TOOLS_CHAINSAW_VERSION`. |
+| `install-krr` | Install krr `TOOLS_KRR_VERSION`. krr publishes builds for Linux amd64 and macOS only. |
+| `install-python-linters` | Create a virtual environment at `TOOLS_DIR/.venv`, install `TOOLS_PYTHON_REQUIREMENTS` into it, and link each `TOOLS_PYTHON_LINKS` executable into `TOOLS_DIR`. |
+
+### Tools variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TOOLS_DIR` | `<root>/bin` | Directory the tools are installed into. |
+| `TOOLS_HELM_VERSION` | `3.21.3` | Helm version, without the `v`. |
+| `TOOLS_KUBECTL_VERSION` | `1.33.13` | kubectl version. |
+| `TOOLS_FLUX_VERSION` | `2.9.4` | Flux CLI version. |
+| `TOOLS_YQ_VERSION` | `4.53.6` | yq version. |
+| `TOOLS_TERRAFORM_VERSION` | `1.15.9` | Terraform version. |
+| `TOOLS_PACKER_VERSION` | `1.16.0` | Packer version. |
+| `TOOLS_TALOSCTL_VERSION` | `1.13.9` | talosctl version. |
+| `TOOLS_KIND_VERSION` | `0.33.0` | kind version. |
+| `TOOLS_TFLINT_VERSION` | `0.66.0` | TFLint version. |
+| `TOOLS_KUBECONFORM_VERSION` | `0.8.0` | kubeconform version. |
+| `TOOLS_ACTIONLINT_VERSION` | `1.7.12` | actionlint version. |
+| `TOOLS_CHAINSAW_VERSION` | `0.2.15` | Chainsaw version. |
+| `TOOLS_KRR_VERSION` | `1.31.3` | krr version. |
+| `TOOLS_PYTHON_BIN` | `python3` | Python that creates the virtual environment. |
+| `TOOLS_PYTHON_REQUIREMENTS` | `tools-requirements.txt` in this repository | pip requirements file. The default pins yamllint, ansible-lint, ansible-core, and ShellCheck. |
+| `TOOLS_PYTHON_LINKS` | `yamllint ansible-lint shellcheck` | Space-separated executables from the virtual environment to link into `TOOLS_DIR`. |
+
+Set a version the same way as any other variable, for example `TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.34.2"}}'` in the `vars` of the include.
+
+`install-python-linters` reinstalls when the requirements file changes or a linked executable is missing. Other executables in the virtual environment, such as `ansible-playbook`, are not linked. Call them from `TOOLS_DIR/.venv/bin`.
