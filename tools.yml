@@ -208,6 +208,25 @@ tasks:
         install -m 0755 "$tmp/chainsaw" {{.dir}}/chainsaw
         rm -rf "$tmp"
 
+  install-kyverno:
+    desc: Install the pinned kyverno CLI into TOOLS_DIR
+    run: when_changed
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_KYVERNO_VERSION: '{{.TOOLS_KYVERNO_VERSION | default "1.20.0"}}'
+      kyverno_arch: '{{if eq ARCH "amd64"}}x86_64{{else}}{{ARCH}}{{end}}'
+      dir: '{{q .TOOLS_DIR}}'
+    status:
+      - '{{.dir}}/kyverno version | grep -Eq "^Version: v?{{.TOOLS_KYVERNO_VERSION}}$"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/kyverno.tar.gz" "https://github.com/kyverno/kyverno/releases/download/v{{.TOOLS_KYVERNO_VERSION}}/kyverno-cli_v{{.TOOLS_KYVERNO_VERSION}}_{{OS}}_{{.kyverno_arch}}.tar.gz"
+        tar -xzf "$tmp/kyverno.tar.gz" -C "$tmp" kyverno
+        install -m 0755 "$tmp/kyverno" {{.dir}}/kyverno
+        rm -rf "$tmp"
+
   install-krr:
     desc: Install the pinned krr into TOOLS_DIR
     run: when_changed
