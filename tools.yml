@@ -1,7 +1,5 @@
 version: '3'
 
-# Defaults are task-level vars for the reason given in terraform.yml.
-
 tasks:
   install-helm:
     desc: Install the pinned helm into TOOLS_DIR
@@ -242,7 +240,6 @@ tasks:
         msg: krr publishes no release build for {{OS}}/{{ARCH}}.
     cmds:
       - mkdir -p {{.dir}}
-      # The release is a PyInstaller directory: the krr executable needs its _internal/ beside it.
       - |
         tmp=$(mktemp -d)
         curl -fsSL -o "$tmp/krr.zip" "https://github.com/robusta-dev/krr/releases/download/v{{.TOOLS_KRR_VERSION}}/krr-{{.krr_build}}-v{{.TOOLS_KRR_VERSION}}.zip"

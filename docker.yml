@@ -1,7 +1,5 @@
 version: '3'
 
-# Defaults are task-level vars for the reason given in terraform.yml.
-
 tasks:
   build:
     desc: Build the image and tag it locally
@@ -40,7 +38,6 @@ tasks:
     requires:
       vars: [DOCKER_REGISTRY, DOCKER_IMAGE]
     vars: *vars
-    # requires accepts an empty value, and an empty registry pushes the image to Docker Hub.
     preconditions:
       - sh: '{{if .DOCKER_REGISTRY}}true{{else}}false{{end}}'
         msg: DOCKER_REGISTRY must not be empty
