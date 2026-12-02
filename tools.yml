@@ -6,31 +6,10 @@ tasks:
   install-helm:
     desc: Install the pinned helm into TOOLS_DIR
     run: when_changed
-    vars: &vars
+    vars:
       TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
       TOOLS_HELM_VERSION: '{{.TOOLS_HELM_VERSION | default "3.21.3"}}'
-      TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.33.13"}}'
-      TOOLS_FLUX_VERSION: '{{.TOOLS_FLUX_VERSION | default "2.9.4"}}'
-      TOOLS_YQ_VERSION: '{{.TOOLS_YQ_VERSION | default "4.53.6"}}'
-      TOOLS_TERRAFORM_VERSION: '{{.TOOLS_TERRAFORM_VERSION | default "1.15.9"}}'
-      TOOLS_PACKER_VERSION: '{{.TOOLS_PACKER_VERSION | default "1.16.0"}}'
-      TOOLS_TALOSCTL_VERSION: '{{.TOOLS_TALOSCTL_VERSION | default "1.13.9"}}'
-      TOOLS_KRR_VERSION: '{{.TOOLS_KRR_VERSION | default "1.31.3"}}'
-      # renovate: datasource=github-releases depName=kubernetes-sigs/kind
-      TOOLS_KIND_VERSION: '{{.TOOLS_KIND_VERSION | default "0.33.0"}}'
-      # renovate: datasource=github-releases depName=terraform-linters/tflint
-      TOOLS_TFLINT_VERSION: '{{.TOOLS_TFLINT_VERSION | default "0.66.0"}}'
-      # renovate: datasource=github-releases depName=yannh/kubeconform
-      TOOLS_KUBECONFORM_VERSION: '{{.TOOLS_KUBECONFORM_VERSION | default "0.8.0"}}'
-      # renovate: datasource=github-releases depName=rhysd/actionlint
-      TOOLS_ACTIONLINT_VERSION: '{{.TOOLS_ACTIONLINT_VERSION | default "1.7.12"}}'
-      # renovate: datasource=github-releases depName=kyverno/chainsaw
-      TOOLS_CHAINSAW_VERSION: '{{.TOOLS_CHAINSAW_VERSION | default "0.2.15"}}'
-      TOOLS_PYTHON_BIN: '{{.TOOLS_PYTHON_BIN | default "python3"}}'
-      TOOLS_PYTHON_REQUIREMENTS: '{{.TOOLS_PYTHON_REQUIREMENTS | default (printf "%s/tools-requirements.txt" .TASKFILE_DIR)}}'
-      TOOLS_PYTHON_LINKS: '{{.TOOLS_PYTHON_LINKS | default "yamllint ansible-lint shellcheck"}}'
       dir: '{{q .TOOLS_DIR}}'
-      krr_build: '{{if eq OS "linux"}}{{if eq ARCH "amd64"}}ubuntu-latest{{end}}{{else if eq OS "darwin"}}{{if eq ARCH "arm64"}}macos-latest{{else}}macos-15-intel{{end}}{{end}}'
     status:
       - '{{.dir}}/helm version --short | grep -q "^v{{.TOOLS_HELM_VERSION}}"'
     cmds:
@@ -45,7 +24,10 @@ tasks:
   install-kubectl:
     desc: Install the pinned kubectl into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.33.13"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/kubectl version --client | grep -q "Client Version. v{{.TOOLS_KUBECTL_VERSION}}$"'
     cmds:
@@ -56,7 +38,10 @@ tasks:
   install-flux:
     desc: Install the pinned flux CLI into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_FLUX_VERSION: '{{.TOOLS_FLUX_VERSION | default "2.9.4"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/flux --version | grep -q "flux version {{.TOOLS_FLUX_VERSION}}$"'
     cmds:
@@ -71,7 +56,10 @@ tasks:
   install-yq:
     desc: Install the pinned yq into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_YQ_VERSION: '{{.TOOLS_YQ_VERSION | default "4.53.6"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/yq --version | grep -q "version v{{.TOOLS_YQ_VERSION}}$"'
     cmds:
@@ -82,7 +70,10 @@ tasks:
   install-terraform:
     desc: Install the pinned terraform into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_TERRAFORM_VERSION: '{{.TOOLS_TERRAFORM_VERSION | default "1.15.9"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/terraform version | grep -q "^Terraform v{{.TOOLS_TERRAFORM_VERSION}}$"'
     cmds:
@@ -97,7 +88,10 @@ tasks:
   install-packer:
     desc: Install the pinned packer into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_PACKER_VERSION: '{{.TOOLS_PACKER_VERSION | default "1.16.0"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/packer version | grep -q "^Packer v{{.TOOLS_PACKER_VERSION}}$"'
     cmds:
@@ -112,7 +106,10 @@ tasks:
   install-talosctl:
     desc: Install the pinned talosctl into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_TALOSCTL_VERSION: '{{.TOOLS_TALOSCTL_VERSION | default "1.13.9"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/talosctl version --client --short | grep -q "v{{.TOOLS_TALOSCTL_VERSION}}$"'
     cmds:
@@ -123,7 +120,11 @@ tasks:
   install-kind:
     desc: Install the pinned kind into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      # renovate: datasource=github-releases depName=kubernetes-sigs/kind
+      TOOLS_KIND_VERSION: '{{.TOOLS_KIND_VERSION | default "0.33.0"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/kind version | grep -q "^kind v{{.TOOLS_KIND_VERSION}} "'
     cmds:
@@ -134,7 +135,11 @@ tasks:
   install-tflint:
     desc: Install the pinned tflint into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      # renovate: datasource=github-releases depName=terraform-linters/tflint
+      TOOLS_TFLINT_VERSION: '{{.TOOLS_TFLINT_VERSION | default "0.66.0"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/tflint --version | grep -q "^TFLint version {{.TOOLS_TFLINT_VERSION}}$"'
     cmds:
@@ -149,7 +154,11 @@ tasks:
   install-kubeconform:
     desc: Install the pinned kubeconform into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      # renovate: datasource=github-releases depName=yannh/kubeconform
+      TOOLS_KUBECONFORM_VERSION: '{{.TOOLS_KUBECONFORM_VERSION | default "0.8.0"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/kubeconform -v | grep -q "^v{{.TOOLS_KUBECONFORM_VERSION}}$"'
     cmds:
@@ -164,7 +173,11 @@ tasks:
   install-actionlint:
     desc: Install the pinned actionlint into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      # renovate: datasource=github-releases depName=rhysd/actionlint
+      TOOLS_ACTIONLINT_VERSION: '{{.TOOLS_ACTIONLINT_VERSION | default "1.7.12"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/actionlint -version | head -1 | grep -qx "{{.TOOLS_ACTIONLINT_VERSION}}"'
     cmds:
@@ -179,7 +192,11 @@ tasks:
   install-chainsaw:
     desc: Install the pinned chainsaw into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      # renovate: datasource=github-releases depName=kyverno/chainsaw
+      TOOLS_CHAINSAW_VERSION: '{{.TOOLS_CHAINSAW_VERSION | default "0.2.15"}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/chainsaw version | grep -q "{{.TOOLS_CHAINSAW_VERSION}}"'
     cmds:
@@ -196,7 +213,12 @@ tasks:
   install-python-linters:
     desc: Install TOOLS_PYTHON_REQUIREMENTS into TOOLS_DIR/.venv and link TOOLS_PYTHON_LINKS into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_PYTHON_BIN: '{{.TOOLS_PYTHON_BIN | default "python3"}}'
+      TOOLS_PYTHON_REQUIREMENTS: '{{.TOOLS_PYTHON_REQUIREMENTS | default (printf "%s/tools-requirements.txt" .TASKFILE_DIR)}}'
+      TOOLS_PYTHON_LINKS: '{{.TOOLS_PYTHON_LINKS | default "yamllint ansible-lint shellcheck"}}'
+      dir: '{{q .TOOLS_DIR}}'
     sources:
       - '{{.TOOLS_PYTHON_REQUIREMENTS}}'
     generates:
@@ -214,7 +236,11 @@ tasks:
   install-krr:
     desc: Install the pinned krr into TOOLS_DIR
     run: when_changed
-    vars: *vars
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      TOOLS_KRR_VERSION: '{{.TOOLS_KRR_VERSION | default "1.31.3"}}'
+      krr_build: '{{if eq OS "linux"}}{{if eq ARCH "amd64"}}ubuntu-latest{{end}}{{else if eq OS "darwin"}}{{if eq ARCH "arm64"}}macos-latest{{else}}macos-15-intel{{end}}{{end}}'
+      dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/krr version | grep -q "^v{{.TOOLS_KRR_VERSION}}$"'
     preconditions:
