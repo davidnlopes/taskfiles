@@ -338,6 +338,7 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `install-kubeconform` | Install kubeconform `TOOLS_KUBECONFORM_VERSION`. |
 | `install-actionlint` | Install actionlint `TOOLS_ACTIONLINT_VERSION`. |
 | `install-chainsaw` | Install Chainsaw `TOOLS_CHAINSAW_VERSION`. |
+| `install-kyverno` | Install the Kyverno CLI `TOOLS_KYVERNO_VERSION`. |
 | `install-krr` | Install krr `TOOLS_KRR_VERSION`. krr publishes builds for Linux amd64 and macOS only. |
 
 ### Tools variables
@@ -357,6 +358,7 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `TOOLS_KUBECONFORM_VERSION` | `0.8.0` | kubeconform version. |
 | `TOOLS_ACTIONLINT_VERSION` | `1.7.12` | actionlint version. |
 | `TOOLS_CHAINSAW_VERSION` | `0.2.15` | Chainsaw version. |
+| `TOOLS_KYVERNO_VERSION` | `1.20.0` | Kyverno CLI version. |
 | `TOOLS_KRR_VERSION` | `1.31.3` | krr version. |
 
 Set a version the same way as any other variable, for example `TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.34.2"}}'` in the `vars` of the include.
