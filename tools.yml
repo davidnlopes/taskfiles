@@ -250,40 +250,43 @@ tasks:
         rm -rf "$tmp"
 
   install-yamllint:
-    desc: Install the pinned yamllint into a Python venv in TOOLS_DIR
+    desc: Install the pinned yamllint (go-yamllint binary) into TOOLS_DIR
     run: when_changed
     vars:
       TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
-      TOOLS_PYTHON_BIN: '{{.TOOLS_PYTHON_BIN | default "python3"}}'
-      # renovate: datasource=pypi depName=yamllint
+      # renovate: datasource=github-releases depName=wasilibs/go-yamllint
       TOOLS_YAMLLINT_VERSION: '{{.TOOLS_YAMLLINT_VERSION | default "1.38.0"}}'
       dir: '{{q .TOOLS_DIR}}'
     status:
-      - '{{.dir}}/.venv/bin/python -m pip show yamllint | grep -qx "Version: {{.TOOLS_YAMLLINT_VERSION}}"'
-      - test -x {{.dir}}/yamllint
+      - '{{.dir}}/yamllint --version | grep -qx "yamllint {{.TOOLS_YAMLLINT_VERSION}}"'
     cmds:
       - mkdir -p {{.dir}}
-      - test -x {{.dir}}/.venv/bin/python || {{.TOOLS_PYTHON_BIN}} -m venv {{.dir}}/.venv
-      - '{{.dir}}/.venv/bin/python -m pip install --quiet yamllint=={{.TOOLS_YAMLLINT_VERSION}}'
-      - ln -sfn .venv/bin/yamllint {{.dir}}/yamllint
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/yamllint.tar.gz" "https://github.com/wasilibs/go-yamllint/releases/download/v{{.TOOLS_YAMLLINT_VERSION}}/go-yamllint_{{.TOOLS_YAMLLINT_VERSION}}_{{OS}}_{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/yamllint.tar.gz" -C "$tmp" yamllint
+        install -m 0755 "$tmp/yamllint" {{.dir}}/yamllint
+        rm -rf "$tmp"
 
   install-shellcheck:
-    desc: Install the pinned shellcheck into a Python venv in TOOLS_DIR
+    desc: Install the pinned shellcheck into TOOLS_DIR
     run: when_changed
     vars:
       TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
-      TOOLS_PYTHON_BIN: '{{.TOOLS_PYTHON_BIN | default "python3"}}'
-      # renovate: datasource=pypi depName=shellcheck-py
-      TOOLS_SHELLCHECK_VERSION: '{{.TOOLS_SHELLCHECK_VERSION | default "0.11.0.1"}}'
+      # renovate: datasource=github-releases depName=koalaman/shellcheck
+      TOOLS_SHELLCHECK_VERSION: '{{.TOOLS_SHELLCHECK_VERSION | default "0.12.0"}}'
+      shellcheck_arch: '{{if eq ARCH "amd64"}}x86_64{{else if eq ARCH "arm64"}}aarch64{{else}}{{ARCH}}{{end}}'
       dir: '{{q .TOOLS_DIR}}'
     status:
-      - '{{.dir}}/.venv/bin/python -m pip show shellcheck-py | grep -qx "Version: {{.TOOLS_SHELLCHECK_VERSION}}"'
-      - test -x {{.dir}}/shellcheck
+      - '{{.dir}}/shellcheck --version | grep -qx "version: {{.TOOLS_SHELLCHECK_VERSION}}"'
     cmds:
       - mkdir -p {{.dir}}
-      - test -x {{.dir}}/.venv/bin/python || {{.TOOLS_PYTHON_BIN}} -m venv {{.dir}}/.venv
-      - '{{.dir}}/.venv/bin/python -m pip install --quiet shellcheck-py=={{.TOOLS_SHELLCHECK_VERSION}}'
-      - ln -sfn .venv/bin/shellcheck {{.dir}}/shellcheck
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/shellcheck.tar.gz" "https://github.com/koalaman/shellcheck/releases/download/v{{.TOOLS_SHELLCHECK_VERSION}}/shellcheck-v{{.TOOLS_SHELLCHECK_VERSION}}.{{OS}}.{{.shellcheck_arch}}.tar.gz"
+        tar -xzf "$tmp/shellcheck.tar.gz" -C "$tmp" "shellcheck-v{{.TOOLS_SHELLCHECK_VERSION}}/shellcheck"
+        install -m 0755 "$tmp/shellcheck-v{{.TOOLS_SHELLCHECK_VERSION}}/shellcheck" {{.dir}}/shellcheck
+        rm -rf "$tmp"
 
   install-ansible-lint:
     desc: Install the pinned ansible-lint into a Python venv in TOOLS_DIR

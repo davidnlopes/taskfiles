@@ -262,7 +262,7 @@ tasks:
 
 ## Lint (`lint.yml`)
 
-`lint.yml` lints the files that Git tracks in `LINT_DIR`, so ignored and untracked files never fail a check. Each task installs its pinned tool into `TOOLS_DIR` first and does nothing when the directory has no matching tracked file. It needs Git, `curl`, `tar`, and Python 3 with `venv` (see Tools).
+`lint.yml` lints the files that Git tracks in `LINT_DIR`, so ignored and untracked files never fail a check. Each task installs its pinned tool into `TOOLS_DIR` first and does nothing when the directory has no matching tracked file. It needs Git, `curl`, and `tar`. It needs no Python.
 
 | Task | Description |
 | --- | --- |
@@ -330,7 +330,7 @@ The variables avoid names that the Docker CLI reads from the environment. For ex
 
 ## Tools (`tools.yml`)
 
-`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, and `unzip`. `install-yamllint`, `install-shellcheck`, and `install-ansible-lint` also need Python 3 with `venv`, and install into the shared virtual environment `TOOLS_DIR/.venv`, with a link to each executable in `TOOLS_DIR`.
+`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, and `unzip`. `install-ansible-lint` is the only task that needs Python 3 with `venv`. It installs into the virtual environment `TOOLS_DIR/.venv`, with a link to the executable in `TOOLS_DIR`.
 
 Include it with `flatten: true`, depend on the tools a task needs, and call them from `TOOLS_DIR`:
 
@@ -367,8 +367,8 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `install-actionlint` | Install actionlint `TOOLS_ACTIONLINT_VERSION`. |
 | `install-chainsaw` | Install Chainsaw `TOOLS_CHAINSAW_VERSION`. |
 | `install-kyverno` | Install the Kyverno CLI `TOOLS_KYVERNO_VERSION`. |
-| `install-yamllint` | Install yamllint `TOOLS_YAMLLINT_VERSION`. |
-| `install-shellcheck` | Install ShellCheck through the `shellcheck-py` package `TOOLS_SHELLCHECK_VERSION`. |
+| `install-yamllint` | Install yamllint `TOOLS_YAMLLINT_VERSION` as the standalone [go-yamllint](https://github.com/wasilibs/go-yamllint) binary. It needs no Python. |
+| `install-shellcheck` | Install ShellCheck `TOOLS_SHELLCHECK_VERSION`. |
 | `install-ansible-lint` | Install ansible-lint `TOOLS_ANSIBLE_LINT_VERSION`. |
 | `install-krr` | Install krr `TOOLS_KRR_VERSION`. krr publishes builds for Linux amd64 and macOS only. |
 
@@ -391,9 +391,9 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `TOOLS_CHAINSAW_VERSION` | `0.2.15` | Chainsaw version. |
 | `TOOLS_KYVERNO_VERSION` | `1.20.0` | Kyverno CLI version. |
 | `TOOLS_KRR_VERSION` | `1.31.3` | krr version. |
-| `TOOLS_PYTHON_BIN` | `python3` | Python executable that creates the virtual environment. |
+| `TOOLS_PYTHON_BIN` | `python3` | Python executable that creates the virtual environment for ansible-lint. |
 | `TOOLS_YAMLLINT_VERSION` | `1.38.0` | yamllint version. |
-| `TOOLS_SHELLCHECK_VERSION` | `0.11.0.1` | `shellcheck-py` version. |
+| `TOOLS_SHELLCHECK_VERSION` | `0.12.0` | ShellCheck version. |
 | `TOOLS_ANSIBLE_LINT_VERSION` | `26.11.1` | ansible-lint version. |
 
 Set a version the same way as any other variable, for example `TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.34.2"}}'` in the `vars` of the include.
