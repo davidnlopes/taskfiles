@@ -1,5 +1,10 @@
 version: '3'
 
+includes:
+  tools:
+    taskfile: tools.yml
+    internal: true
+
 tasks:
   init:
     desc: Initialise the root module
@@ -15,6 +20,7 @@ tasks:
       TERRAFORM_PLAN_ARGS: '{{.TERRAFORM_PLAN_ARGS | default ""}}'
       TERRAFORM_APPLY_ARGS: '{{.TERRAFORM_APPLY_ARGS | default ""}}'
       TERRAFORM_DESTROY_ARGS: '{{.TERRAFORM_DESTROY_ARGS | default ""}}'
+      TERRAFORM_TFLINT_ARGS: '{{.TERRAFORM_TFLINT_ARGS | default ""}}'
       TERRAFORM_LOCK_PLATFORMS: '{{.TERRAFORM_LOCK_PLATFORMS | default "linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64"}}'
       terraform: '{{.TERRAFORM_ENV}} {{.TERRAFORM_BIN}} -chdir={{q .TERRAFORM_DIR}}'
       var_file_args: '{{range splitArgs .TERRAFORM_VAR_FILES}}-var-file={{q .}} {{end}}'
@@ -42,6 +48,26 @@ tasks:
     vars: *vars
     cmds:
       - '{{.terraform}} fmt -recursive'
+
+  fmt-check:
+    desc: Fail if Terraform files are not in canonical format
+    vars: *vars
+    cmds:
+      - '{{.terraform}} fmt -recursive -check'
+
+  validate:
+    desc: Validate the configuration, initialising without a backend
+    vars: *vars
+    cmds:
+      - '{{.terraform}} init -backend=false -lockfile=readonly {{.TERRAFORM_INIT_ARGS}}'
+      - '{{.terraform}} validate'
+
+  tflint:
+    desc: Run the pinned tflint over TERRAFORM_DIR recursively
+    vars: *vars
+    cmds:
+      - task: tools:install-tflint
+      - cd {{q .TERRAFORM_DIR}} && {{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/tflint --recursive {{.TERRAFORM_TFLINT_ARGS}}
 
   lint:
     desc: Check formatting and validate the configuration
