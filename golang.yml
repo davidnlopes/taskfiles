@@ -22,6 +22,28 @@ tasks:
     cmds:
       - cd {{q .GO_DIR}} && {{.gofmt}} -s -w .
 
+  fmt-check:
+    desc: Fail if gofmt -s would change any Go file
+    vars: *vars
+    cmds:
+      - cmd: |
+          cd {{q .GO_DIR}} && files=$({{.gofmt}} -s -l .) && if [ -n "$files" ]; then
+            echo "These files need formatting (run the fmt task):"; echo "$files"; exit 1
+          fi
+        silent: true
+
+  vet:
+    desc: Run go vet on every package
+    vars: *vars
+    cmds:
+      - cd {{q .GO_DIR}} && {{.GO_BIN}} vet ./...
+
+  tidy-check:
+    desc: Fail if go mod tidy would change go.mod or go.sum
+    vars: *vars
+    cmds:
+      - cd {{q .GO_DIR}} && {{.GO_BIN}} mod tidy -diff
+
   tidy:
     desc: Add missing and remove unused module requirements
     vars: *vars

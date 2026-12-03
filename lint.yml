@@ -1,0 +1,39 @@
+version: '3'
+
+includes:
+  tools:
+    taskfile: tools.yml
+    internal: true
+
+tasks:
+  yaml:
+    desc: Run yamllint --strict over the tracked YAML files
+    vars: &vars
+      LINT_DIR: '{{.LINT_DIR | default "."}}'
+      LINT_YAML_FLAGS: '{{.LINT_YAML_FLAGS | default ""}}'
+      LINT_ACTIONS_FLAGS: '{{.LINT_ACTIONS_FLAGS | default ""}}'
+      LINT_SHELL_FLAGS: '{{.LINT_SHELL_FLAGS | default ""}}'
+      bin: '{{q (.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR))}}'
+    cmds:
+      - task: tools:install-yamllint
+      - cmd: |
+          cd {{q .LINT_DIR}} && [ -n "$(git ls-files -- '*.yml' '*.yaml')" ] || exit 0
+          git ls-files -z -- '*.yml' '*.yaml' | xargs -0 {{.bin}}/yamllint --strict {{.LINT_YAML_FLAGS}}
+
+  actions:
+    desc: Run actionlint over the workflows in .github/workflows
+    vars: *vars
+    cmds:
+      - task: tools:install-actionlint
+      - cmd: |
+          cd {{q .LINT_DIR}} && [ -n "$(git ls-files -- '.github/workflows/*.yml' '.github/workflows/*.yaml')" ] || exit 0
+          {{.bin}}/actionlint {{.LINT_ACTIONS_FLAGS}}
+
+  shell:
+    desc: Run shellcheck over the tracked .sh files
+    vars: *vars
+    cmds:
+      - task: tools:install-shellcheck
+      - cmd: |
+          cd {{q .LINT_DIR}} && [ -n "$(git ls-files -- '*.sh')" ] || exit 0
+          git ls-files -z -- '*.sh' | xargs -0 {{.bin}}/shellcheck {{.LINT_SHELL_FLAGS}}

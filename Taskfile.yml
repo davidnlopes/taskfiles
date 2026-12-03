@@ -1,0 +1,17 @@
+version: '3'
+
+includes:
+  tf: terraform.yml
+  go: golang.yml
+  node: node.yml
+  docker: docker.yml
+  tools:
+    taskfile: tools.yml
+    flatten: true
+  lint: lint.yml
+
+tasks:
+  check:verticals:
+    desc: Fail if any vertical does not load
+    cmds:
+      - task --list-all > /dev/null
