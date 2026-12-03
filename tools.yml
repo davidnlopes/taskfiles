@@ -225,6 +225,25 @@ tasks:
         install -m 0755 "$tmp/kyverno" {{.dir}}/kyverno
         rm -rf "$tmp"
 
+  install-golangci-lint:
+    desc: Install the pinned golangci-lint into TOOLS_DIR
+    run: when_changed
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      # renovate: datasource=github-releases depName=golangci/golangci-lint
+      TOOLS_GOLANGCI_LINT_VERSION: '{{.TOOLS_GOLANGCI_LINT_VERSION | default "2.15.0"}}'
+      dir: '{{q .TOOLS_DIR}}'
+    status:
+      - '{{.dir}}/golangci-lint version | grep -q "version {{.TOOLS_GOLANGCI_LINT_VERSION}} "'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/golangci-lint.tar.gz" "https://github.com/golangci/golangci-lint/releases/download/v{{.TOOLS_GOLANGCI_LINT_VERSION}}/golangci-lint-{{.TOOLS_GOLANGCI_LINT_VERSION}}-{{OS}}-{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/golangci-lint.tar.gz" -C "$tmp" "golangci-lint-{{.TOOLS_GOLANGCI_LINT_VERSION}}-{{OS}}-{{ARCH}}/golangci-lint"
+        install -m 0755 "$tmp/golangci-lint-{{.TOOLS_GOLANGCI_LINT_VERSION}}-{{OS}}-{{ARCH}}/golangci-lint" {{.dir}}/golangci-lint
+        rm -rf "$tmp"
+
   install-krr:
     desc: Install the pinned krr into TOOLS_DIR
     run: when_changed
