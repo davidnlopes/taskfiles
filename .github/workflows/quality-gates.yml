@@ -4,7 +4,7 @@ on:
 
 jobs:
   quality-gates:
-    name: Quality gates
+    name: Quality Gate
     runs-on: ubuntu-latest
     permissions:
       contents: read
