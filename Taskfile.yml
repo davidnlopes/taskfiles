@@ -11,6 +11,12 @@ includes:
   lint: lint.yml
 
 tasks:
+  quality:gates:
+    desc: Run every quality gate listed in quality.md
+    deps:
+      - lint:yaml
+      - check:verticals
+
   check:verticals:
     desc: Fail if any vertical does not load
     cmds:
