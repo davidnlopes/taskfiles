@@ -1,5 +1,9 @@
 version: '3'
 
+includes:
+  tools:
+    taskfile: tools.yml
+
 tasks:
   fmt:
     desc: Rewrite Go files with gofmt -s
@@ -13,6 +17,7 @@ tasks:
       GO_BUILD_ARCH: '{{.GO_BUILD_ARCH | default ""}}'
       GO_BUILD_CGO_ENABLED: '{{.GO_BUILD_CGO_ENABLED | default ""}}'
       GO_BUILD_FLAGS: '{{.GO_BUILD_FLAGS | default ""}}'
+      GO_GOLANGCI_FLAGS: '{{.GO_GOLANGCI_FLAGS | default ""}}'
       GO_TEST_CMD: '{{.GO_TEST_CMD | default (printf "%s test" .GO_BIN)}}'
       GO_TEST_PKGS: '{{.GO_TEST_PKGS | default "./..."}}'
       GO_TEST_FLAGS: '{{.GO_TEST_FLAGS | default ""}}'
@@ -37,6 +42,13 @@ tasks:
     vars: *vars
     cmds:
       - cd {{q .GO_DIR}} && {{.GO_BIN}} vet ./...
+
+  golangci:
+    desc: Install the pinned golangci-lint and run it on every package
+    vars: *vars
+    cmds:
+      - task: tools:install-golangci-lint
+      - cd {{q .GO_DIR}} && {{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/golangci-lint run {{.GO_GOLANGCI_FLAGS}} ./...
 
   tidy-check:
     desc: Fail if go mod tidy would change go.mod or go.sum

@@ -176,6 +176,7 @@ The variables use the `TERRAFORM_` prefix, not `TF_`. Terraform reads `TF_*` env
 | `fmt` | Rewrite Go files with `gofmt -s`. |
 | `fmt-check` | Fail if `gofmt -s` would change any file. Rewrites nothing. |
 | `vet` | Run `go vet ./...`. |
+| `golangci` | Install the pinned golangci-lint and run `golangci-lint run ./...` in `GO_DIR`. |
 | `tidy` | Add missing and remove unused module requirements. |
 | `tidy-check` | Fail if `go mod tidy` would change `go.mod` or `go.sum`. Rewrites nothing. |
 | `lint` | Check `gofmt -s` formatting and run `go vet`. |
@@ -196,11 +197,14 @@ The variables use the `TERRAFORM_` prefix, not `TF_`. Terraform reads `TF_*` env
 | `GO_BUILD_ARCH` | (empty) | `GOARCH` for `build` only. If empty, Go builds for the host architecture. |
 | `GO_BUILD_CGO_ENABLED` | (empty) | `CGO_ENABLED` for `build` only, `0` or `1`. If empty, Go uses the value from the environment. |
 | `GO_BUILD_FLAGS` | (empty) | Extra flags for `go build`, for example `-trimpath -ldflags="-s -w"`. |
+| `GO_GOLANGCI_FLAGS` | (empty) | Extra flags for `golangci-lint run`, for example `--timeout=5m`. |
 | `GO_TEST_CMD` | `<GO_BIN> test` | Command that `test` runs, followed by `GO_TEST_FLAGS`, the coverage flag, and `GO_TEST_PKGS`. |
 | `GO_TEST_PKGS` | `./...` | Packages that `test` runs. |
 | `GO_TEST_FLAGS` | (empty) | Extra flags for `go test`, for example `-v -race -tags=integration`. |
 | `GO_COVER_PROFILE` | `cover.out` | Coverage profile that `test` writes. If empty, `test` does not collect coverage. |
 | `GO_COVER_HTML` | `cover.html` | HTML report that `cover-html` writes. |
+
+`golangci` reads the project's own `.golangci.yml` from `GO_DIR` or a parent directory, so keep the linter set in the project. It runs one tool, so combine it with the other checks in your own gate, for example `task go:fmt-check go:tidy-check go:golangci`.
 
 Commands run from `GO_DIR`, so Go resolves relative paths in `GO_BUILD_OUTPUT`, `GO_COVER_PROFILE`, and `GO_COVER_HTML` against `GO_DIR`.
 
@@ -370,6 +374,7 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `install-yamllint` | Install yamllint `TOOLS_YAMLLINT_VERSION` as the standalone [go-yamllint](https://github.com/wasilibs/go-yamllint) binary. It needs no Python. |
 | `install-shellcheck` | Install ShellCheck `TOOLS_SHELLCHECK_VERSION`. |
 | `install-ansible-lint` | Install ansible-lint `TOOLS_ANSIBLE_LINT_VERSION`. |
+| `install-golangci-lint` | Install golangci-lint `TOOLS_GOLANGCI_LINT_VERSION`. |
 | `install-krr` | Install krr `TOOLS_KRR_VERSION`. krr publishes builds for Linux amd64 and macOS only. |
 
 ### Tools variables
@@ -390,6 +395,7 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | `TOOLS_ACTIONLINT_VERSION` | `1.7.12` | actionlint version. |
 | `TOOLS_CHAINSAW_VERSION` | `0.2.15` | Chainsaw version. |
 | `TOOLS_KYVERNO_VERSION` | `1.20.0` | Kyverno CLI version. |
+| `TOOLS_GOLANGCI_LINT_VERSION` | `2.15.0` | golangci-lint version. |
 | `TOOLS_KRR_VERSION` | `1.31.3` | krr version. |
 | `TOOLS_PYTHON_BIN` | `python3` | Python executable that creates the virtual environment for ansible-lint. |
 | `TOOLS_YAMLLINT_VERSION` | `1.38.0` | yamllint version. |
