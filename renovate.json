@@ -1,4 +1,18 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>davidnlopes/renovate-config"]
+  "extends": [
+    "local>davidnlopes/renovate-config"
+  ],
+  "customManagers": [
+    {
+      "description": "Versions pinned in the vertical task files at this repository's root, which the shared preset's file patterns do not cover",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^[a-z-]+\\.yml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z0-9.-]+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+registryUrl=(?<registryUrl>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?[ \\t]*\\n[^\\n]*?(?:default\\s+[\"'`]|[:=]\\s*[\"']?)(?<currentValue>v?\\d[^\\s\"'`}@]*)"
+      ]
+    }
+  ]
 }
