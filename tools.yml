@@ -231,7 +231,7 @@ tasks:
     vars:
       TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
       # renovate: datasource=github-releases depName=golangci/golangci-lint
-      TOOLS_GOLANGCI_LINT_VERSION: '{{.TOOLS_GOLANGCI_LINT_VERSION | default "2.15.0"}}'
+      TOOLS_GOLANGCI_LINT_VERSION: '{{.TOOLS_GOLANGCI_LINT_VERSION | default "2.16.0"}}'
       dir: '{{q .TOOLS_DIR}}'
     status:
       - '{{.dir}}/golangci-lint version | grep -q "version {{.TOOLS_GOLANGCI_LINT_VERSION}} "'
