@@ -266,13 +266,15 @@ tasks:
 
 ## Lint (`lint.yml`)
 
-`lint.yml` lints the files that Git tracks in `LINT_DIR`, so ignored and untracked files never fail a check. Each task installs its pinned tool into `TOOLS_DIR` first and does nothing when the directory has no matching tracked file. It needs Git, `curl`, and `tar`. It needs no Python.
+`lint.yml` lints the files that Git tracks in `LINT_DIR`, so ignored and untracked files never fail a check. Each task installs its pinned tool into `TOOLS_DIR` first and does nothing when the directory has no matching tracked file. The `ast-grep` tasks instead do nothing when `LINT_DIR` has no `sgconfig.yml`. It needs Git, `curl`, `tar`, and `unzip`. It needs no Python.
 
 | Task | Description |
 | --- | --- |
 | `yaml` | Run `yamllint --strict` over tracked `*.yml` and `*.yaml` files. yamllint reads the `.yamllint` file in `LINT_DIR`. |
 | `actions` | Run `actionlint` when `.github/workflows` holds tracked workflows. |
 | `shell` | Run `shellcheck` over tracked `*.sh` files. |
+| `ast-grep` | Run `ast-grep scan` with the project's `sgconfig.yml`, including hidden folders such as `.github`, but not `.git`. |
+| `ast-grep-test` | Run `ast-grep test --skip-snapshot-tests` with the project's `sgconfig.yml`. |
 
 ### Lint variables
 
@@ -282,6 +284,7 @@ tasks:
 | `LINT_YAML_FLAGS` | (empty) | Extra flags for `yamllint`, for example `-c .yamllint.yml`. |
 | `LINT_ACTIONS_FLAGS` | (empty) | Extra flags for `actionlint`, for example `-ignore SC2086`. |
 | `LINT_SHELL_FLAGS` | (empty) | Extra flags for `shellcheck`, for example `--severity=warning`. |
+| `LINT_AST_GREP_FLAGS` | (empty) | Extra flags for `ast-grep scan`, for example `--globs '!vendor/**'` to skip a folder. |
 
 ## Docker (`docker.yml`)
 
@@ -358,6 +361,7 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 
 | Task | Description |
 | --- | --- |
+| `install-ast-grep` | Install ast-grep `TOOLS_AST_GREP_VERSION`. |
 | `install-helm` | Install Helm `TOOLS_HELM_VERSION`. |
 | `install-kubectl` | Install kubectl `TOOLS_KUBECTL_VERSION`. |
 | `install-flux` | Install the Flux CLI `TOOLS_FLUX_VERSION`. |
@@ -382,6 +386,7 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | Variable | Default | Description |
 | --- | --- | --- |
 | `TOOLS_DIR` | `<root>/bin` | Directory the tools are installed into. |
+| `TOOLS_AST_GREP_VERSION` | `0.51.4` | ast-grep version. |
 | `TOOLS_HELM_VERSION` | `3.21.3` | Helm version, without the `v`. |
 | `TOOLS_KUBECTL_VERSION` | `1.33.13` | kubectl version. |
 | `TOOLS_FLUX_VERSION` | `2.9.4` | Flux CLI version. |

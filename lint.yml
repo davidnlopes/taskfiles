@@ -13,6 +13,7 @@ tasks:
       LINT_YAML_FLAGS: '{{.LINT_YAML_FLAGS | default ""}}'
       LINT_ACTIONS_FLAGS: '{{.LINT_ACTIONS_FLAGS | default ""}}'
       LINT_SHELL_FLAGS: '{{.LINT_SHELL_FLAGS | default ""}}'
+      LINT_AST_GREP_FLAGS: '{{.LINT_AST_GREP_FLAGS | default ""}}'
       bin: '{{q (.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR))}}'
     cmds:
       - task: tools:install-yamllint
@@ -37,3 +38,23 @@ tasks:
       - cmd: |
           cd {{q .LINT_DIR}} && [ -n "$(git ls-files -- '*.sh')" ] || exit 0
           git ls-files -z -- '*.sh' | xargs -0 {{.bin}}/shellcheck {{.LINT_SHELL_FLAGS}}
+
+  ast-grep:
+    desc: Run ast-grep scan with the project's sgconfig.yml
+    vars: *vars
+    cmds:
+      - task: tools:install-ast-grep
+      - cmd: |
+          cd {{q .LINT_DIR}}
+          [ -f sgconfig.yml ] || exit 0
+          {{.bin}}/ast-grep scan --no-ignore hidden --globs '!.git/**' {{.LINT_AST_GREP_FLAGS}}
+
+  ast-grep-test:
+    desc: Run ast-grep test with the project's sgconfig.yml
+    vars: *vars
+    cmds:
+      - task: tools:install-ast-grep
+      - cmd: |
+          cd {{q .LINT_DIR}}
+          [ -f sgconfig.yml ] || exit 0
+          {{.bin}}/ast-grep test --skip-snapshot-tests

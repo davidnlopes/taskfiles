@@ -1,6 +1,26 @@
 version: '3'
 
 tasks:
+  install-ast-grep:
+    desc: Install the pinned ast-grep into TOOLS_DIR
+    run: when_changed
+    vars:
+      TOOLS_DIR: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR)}}'
+      # renovate: datasource=github-releases depName=ast-grep/ast-grep
+      TOOLS_AST_GREP_VERSION: '{{.TOOLS_AST_GREP_VERSION | default "0.51.4"}}'
+      ast_grep_target: '{{if eq OS "linux"}}{{if eq ARCH "amd64"}}x86_64-unknown-linux-gnu{{else if eq ARCH "arm64"}}aarch64-unknown-linux-gnu{{end}}{{else if eq OS "darwin"}}{{if eq ARCH "amd64"}}x86_64-apple-darwin{{else if eq ARCH "arm64"}}aarch64-apple-darwin{{end}}{{else if eq OS "windows"}}{{if eq ARCH "amd64"}}x86_64-pc-windows-msvc{{else if eq ARCH "arm64"}}aarch64-pc-windows-msvc{{end}}{{end}}'
+      dir: '{{q .TOOLS_DIR}}'
+    status:
+      - '{{.dir}}/ast-grep --version | grep -qx "ast-grep {{.TOOLS_AST_GREP_VERSION}}"'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/ast-grep.zip" "https://github.com/ast-grep/ast-grep/releases/download/{{.TOOLS_AST_GREP_VERSION}}/app-{{.ast_grep_target}}.zip"
+        unzip -oq "$tmp/ast-grep.zip" -d "$tmp"
+        install -m 0755 "$tmp/ast-grep" {{.dir}}/ast-grep
+        rm -rf "$tmp"
+
   install-helm:
     desc: Install the pinned helm into TOOLS_DIR
     run: when_changed
