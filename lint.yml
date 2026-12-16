@@ -47,7 +47,7 @@ tasks:
       - cmd: |
           cd {{q .LINT_DIR}}
           [ -f sgconfig.yml ] || exit 0
-          {{.bin}}/ast-grep scan --no-ignore hidden --globs '!.git/**' --globs '!.taskfiles/**' {{.LINT_AST_GREP_FLAGS}}
+          {{.bin}}/ast-grep scan --no-ignore hidden --globs '!.git/**' {{.LINT_AST_GREP_FLAGS}}
 
   ast-grep-test:
     desc: Run ast-grep test with the project's sgconfig.yml

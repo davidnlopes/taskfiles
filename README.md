@@ -273,7 +273,7 @@ tasks:
 | `yaml` | Run `yamllint --strict` over tracked `*.yml` and `*.yaml` files. yamllint reads the `.yamllint` file in `LINT_DIR`. |
 | `actions` | Run `actionlint` when `.github/workflows` holds tracked workflows. |
 | `shell` | Run `shellcheck` over tracked `*.sh` files. |
-| `ast-grep` | Run `ast-grep scan` with the project's `sgconfig.yml`, including hidden folders except `.git` and `.taskfiles`. |
+| `ast-grep` | Run `ast-grep scan` with the project's `sgconfig.yml`, including hidden folders such as `.github`, but not `.git`. |
 | `ast-grep-test` | Run `ast-grep test --skip-snapshot-tests` with the project's `sgconfig.yml`. |
 
 ### Lint variables
@@ -284,7 +284,7 @@ tasks:
 | `LINT_YAML_FLAGS` | (empty) | Extra flags for `yamllint`, for example `-c .yamllint.yml`. |
 | `LINT_ACTIONS_FLAGS` | (empty) | Extra flags for `actionlint`, for example `-ignore SC2086`. |
 | `LINT_SHELL_FLAGS` | (empty) | Extra flags for `shellcheck`, for example `--severity=warning`. |
-| `LINT_AST_GREP_FLAGS` | (empty) | Extra flags for `ast-grep scan`, for example `--threads=4`. |
+| `LINT_AST_GREP_FLAGS` | (empty) | Extra flags for `ast-grep scan`, for example `--globs '!vendor/**'` to skip a folder. |
 
 ## Docker (`docker.yml`)
 
