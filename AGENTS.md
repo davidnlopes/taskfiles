@@ -16,7 +16,7 @@ Every change follows these two documents. Read them before you plan or execute a
 
 ### Mental model
 
-This repository holds reusable Task verticals that other repositories include as a Git submodule. Each vertical, such as `terraform.yml` or `lint.yml`, is one YAML file whose public API is its uppercase variables and its tasks, and `tools.yml` installs the pinned tool binaries the other verticals call. The root `Taskfile.yml` only loads every vertical and runs this project's own gates.
+This repository holds reusable Task verticals that other repositories can use. Each vertical, such as `terraform.yml` or `lint.yml`, is one YAML file whose public API is its uppercase variables and its tasks. The root `Taskfile.yml` only loads every vertical and runs this project's own gates.
 
 ### Situational documents
 
