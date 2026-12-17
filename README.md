@@ -165,7 +165,7 @@ tasks:
 
 `validate` also passes `TERRAFORM_INIT_ARGS` to its `init`. `tflint` installs TFLint into `TOOLS_DIR` (see Tools) and runs from `TERRAFORM_DIR`. `fmt-check`, `validate`, and `tflint` each run one tool, so combine them in your own gate, for example `task tf:fmt-check tf:validate tf:tflint`.
 
-`docs` and `docs-check` install terraform-docs into `TOOLS_DIR` and render a markdown table of inputs, outputs and resources into `README.md`, between the terraform-docs markers, leaving any text outside them untouched. They hide the requirements, providers and modules sections, so a provider or module version bump never changes a README. Run `docs-check` in your quality gate: it fails when a README no longer matches the code.
+`docs` and `docs-check` install terraform-docs into `TOOLS_DIR` and render markdown tables of requirements, providers, modules, resources, inputs and outputs into `README.md`, between the terraform-docs markers, leaving any text outside them untouched. A provider or module version bump therefore changes the README, and `docs` must run again. Run `docs-check` in your quality gate: it fails when a README no longer matches the code.
 
 Terraform runs with `-chdir=$TERRAFORM_DIR`, so it resolves relative paths in `TERRAFORM_VAR_FILES` and `TERRAFORM_*_ARGS` against `TERRAFORM_DIR`.
 
