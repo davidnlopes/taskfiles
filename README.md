@@ -160,6 +160,7 @@ tasks:
 | `TERRAFORM_DESTROY_ARGS` | (empty) | Extra flags for `destroy`. |
 | `TERRAFORM_TFLINT_ARGS` | (empty) | Extra flags for `tflint`, for example `--config=.tflint.hcl`. |
 | `TERRAFORM_DOCS_ARGS` | (empty) | Extra flags for `docs` and `docs-check`, for example `--recursive-path=submodules`. |
+| `TOOLS_DIR` | `<root>/bin` | Directory `tflint` and terraform-docs are installed into. It is the Tools vertical's variable, shared by every vertical that installs a tool. |
 | `TERRAFORM_LOCK_PLATFORMS` | `linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64` | Platforms that `lock` records in `.terraform.lock.hcl`. |
 
 `validate` also passes `TERRAFORM_INIT_ARGS` to its `init`. `tflint` installs TFLint into `TOOLS_DIR` (see Tools) and runs from `TERRAFORM_DIR`. `fmt-check`, `validate`, and `tflint` each run one tool, so combine them in your own gate, for example `task tf:fmt-check tf:validate tf:tflint`.
