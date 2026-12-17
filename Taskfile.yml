@@ -12,9 +12,12 @@ includes:
 
 tasks:
   quality:gates:
-    desc: Run every quality gate listed in quality.md
+    desc: Run every quality gate listed in QUALITY.md
     deps:
       - lint:yaml
+      - lint:actions
+      - lint:ast-grep
+      - lint:ast-grep-test
       - check:verticals
 
   check:verticals:
