@@ -141,6 +141,8 @@ tasks:
 | `apply` | Apply changes. |
 | `destroy` | Destroy all resources. |
 | `lock` | Record provider checksums for `TERRAFORM_LOCK_PLATFORMS`. |
+| `docs` | Install the pinned terraform-docs and generate `README.md` in `TERRAFORM_DIR` and in each module under its `modules` folder. |
+| `docs-check` | Fail if any of those `README.md` files is stale or missing. Rewrites nothing. |
 
 ### Terraform variables
 
@@ -157,9 +159,13 @@ tasks:
 | `TERRAFORM_APPLY_ARGS` | (empty) | Extra flags for `apply`. |
 | `TERRAFORM_DESTROY_ARGS` | (empty) | Extra flags for `destroy`. |
 | `TERRAFORM_TFLINT_ARGS` | (empty) | Extra flags for `tflint`, for example `--config=.tflint.hcl`. |
+| `TERRAFORM_DOCS_ARGS` | (empty) | Extra flags for `docs` and `docs-check`, for example `--recursive-path=submodules`. |
+| `TOOLS_DIR` | `<root>/bin` | Directory `tflint` and terraform-docs are installed into. It is the Tools vertical's variable, shared by every vertical that installs a tool. |
 | `TERRAFORM_LOCK_PLATFORMS` | `linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64` | Platforms that `lock` records in `.terraform.lock.hcl`. |
 
 `validate` also passes `TERRAFORM_INIT_ARGS` to its `init`. `tflint` installs TFLint into `TOOLS_DIR` (see Tools) and runs from `TERRAFORM_DIR`. `fmt-check`, `validate`, and `tflint` each run one tool, so combine them in your own gate, for example `task tf:fmt-check tf:validate tf:tflint`.
+
+`docs` and `docs-check` install terraform-docs into `TOOLS_DIR` and render a markdown table of inputs, outputs and resources into `README.md`, between the terraform-docs markers, leaving any text outside them untouched. They hide the requirements, providers and modules sections, so a provider or module version bump never changes a README. Run `docs-check` in your quality gate: it fails when a README no longer matches the code.
 
 Terraform runs with `-chdir=$TERRAFORM_DIR`, so it resolves relative paths in `TERRAFORM_VAR_FILES` and `TERRAFORM_*_ARGS` against `TERRAFORM_DIR`.
 
