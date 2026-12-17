@@ -21,6 +21,7 @@ tasks:
       TERRAFORM_APPLY_ARGS: '{{.TERRAFORM_APPLY_ARGS | default ""}}'
       TERRAFORM_DESTROY_ARGS: '{{.TERRAFORM_DESTROY_ARGS | default ""}}'
       TERRAFORM_TFLINT_ARGS: '{{.TERRAFORM_TFLINT_ARGS | default ""}}'
+      TERRAFORM_DOCS_ARGS: '{{.TERRAFORM_DOCS_ARGS | default ""}}'
       TERRAFORM_LOCK_PLATFORMS: '{{.TERRAFORM_LOCK_PLATFORMS | default "linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64"}}'
       terraform: '{{.TERRAFORM_ENV}} {{.TERRAFORM_BIN}} -chdir={{q .TERRAFORM_DIR}}'
       var_file_args: '{{range splitArgs .TERRAFORM_VAR_FILES}}-var-file={{q .}} {{end}}'
@@ -68,6 +69,40 @@ tasks:
     cmds:
       - task: tools:install-tflint
       - cd {{q .TERRAFORM_DIR}} && {{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/tflint --recursive {{.TERRAFORM_TFLINT_ARGS}}
+
+  install-terraform-docs:
+    internal: true
+    run: when_changed
+    vars:
+      # renovate: datasource=github-releases depName=terraform-docs/terraform-docs
+      terraform_docs_version: '0.25.1'
+      dir: '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}'
+    status:
+      - '{{.dir}}/terraform-docs --version | grep -q "terraform-docs version v{{.terraform_docs_version}} "'
+    cmds:
+      - mkdir -p {{.dir}}
+      - |
+        tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/terraform-docs.tar.gz" "https://github.com/terraform-docs/terraform-docs/releases/download/v{{.terraform_docs_version}}/terraform-docs-v{{.terraform_docs_version}}-{{OS}}-{{ARCH}}.tar.gz"
+        tar -xzf "$tmp/terraform-docs.tar.gz" -C "$tmp" terraform-docs
+        install -m 0755 "$tmp/terraform-docs" {{.dir}}/terraform-docs
+        rm -rf "$tmp"
+
+  docs:
+    desc: Generate README.md in every root module and module under TERRAFORM_DIR
+    vars: *vars
+    deps:
+      - install-terraform-docs
+    cmds:
+      - '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/terraform-docs markdown table --output-file README.md --output-mode inject --hide requirements,providers,modules --recursive {{.TERRAFORM_DOCS_ARGS}} {{q .TERRAFORM_DIR}}'
+
+  docs-check:
+    desc: Fail if any README.md is stale or missing
+    vars: *vars
+    deps:
+      - install-terraform-docs
+    cmds:
+      - '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/terraform-docs markdown table --output-file README.md --output-mode inject --output-check --hide requirements,providers,modules --recursive {{.TERRAFORM_DOCS_ARGS}} {{q .TERRAFORM_DIR}}'
 
   lint:
     desc: Check formatting and validate the configuration
