@@ -26,11 +26,6 @@ tasks:
       terraform: '{{.TERRAFORM_ENV}} {{.TERRAFORM_BIN}} -chdir={{q .TERRAFORM_DIR}}'
       var_file_args: '{{range splitArgs .TERRAFORM_VAR_FILES}}-var-file={{q .}} {{end}}'
       auto_approve_arg: '{{if eq .TERRAFORM_AUTO_APPROVE "true"}}-auto-approve{{end}}'
-      docs_recursive_path: >-
-        {{$path := "modules"}}{{$prev := ""}}{{range splitArgs .TERRAFORM_DOCS_ARGS}}{{if eq $prev "--recursive-path"}}{{$path = .}}{{else if hasPrefix "--recursive-path=" .}}{{$path = trimPrefix "--recursive-path=" .}}{{end}}{{$prev = .}}{{end}}{{$path}}
-      terraform_docs: >-
-        {{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/terraform-docs markdown table --output-file README.md --output-mode inject
-        $(test -d {{q .TERRAFORM_DIR}}/{{q .docs_recursive_path}} && echo --recursive)
     cmds:
       - '{{.terraform}} init {{.TERRAFORM_INIT_ARGS}}'
 
@@ -94,20 +89,20 @@ tasks:
         rm -rf "$tmp"
 
   docs:
-    desc: Generate README.md in every root module and module under TERRAFORM_DIR
+    desc: Generate README.md in TERRAFORM_DIR
     vars: *vars
     deps:
       - install-terraform-docs
     cmds:
-      - '{{.terraform_docs}} {{.TERRAFORM_DOCS_ARGS}} {{q .TERRAFORM_DIR}}'
+      - '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/terraform-docs markdown table --output-file README.md --output-mode inject {{.TERRAFORM_DOCS_ARGS}} {{q .TERRAFORM_DIR}}'
 
   docs-check:
-    desc: Fail if any README.md is stale or missing
+    desc: Fail if README.md in TERRAFORM_DIR is stale or missing
     vars: *vars
     deps:
       - install-terraform-docs
     cmds:
-      - '{{.terraform_docs}} --output-check {{.TERRAFORM_DOCS_ARGS}} {{q .TERRAFORM_DIR}}'
+      - '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/terraform-docs markdown table --output-file README.md --output-mode inject --output-check {{.TERRAFORM_DOCS_ARGS}} {{q .TERRAFORM_DIR}}'
 
   lint:
     desc: Check formatting and validate the configuration
