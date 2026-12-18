@@ -175,10 +175,10 @@ The variables use the `TERRAFORM_` prefix, not `TF_`. Terraform reads `TF_*` env
 
 ### Generate the READMEs of Terraform roots
 
-`docs` and `docs-check` document one root per call, the root named by `TERRAFORM_DIR`. Call them from your Taskfile. Do not define a task that wraps them, except the `gen-docs` aggregate below.
+`docs` and `docs-check` document one root per call, the root named by `TERRAFORM_DIR`. Call them from your Taskfile. Do not define a task that wraps them, except the `gen-docs` and `gen-docs-check` aggregates below.
 
 - **One root:** call `tf:docs` from your Taskfile, and `tf:docs-check` from your quality gate.
-- **Several roots:** define a `gen-docs` task in your root Taskfile that calls `tf:docs` once per root, passing the root in `TERRAFORM_DIR`:
+- **Several roots:** define a `gen-docs` task in your root Taskfile that calls `tf:docs` once per root, passing the root in `TERRAFORM_DIR`, and a `gen-docs-check` task that calls `tf:docs-check` once per root the same way:
 
 ```yaml
 tasks:
@@ -189,6 +189,16 @@ tasks:
         vars:
           TERRAFORM_DIR: terraform/network
       - task: tf:docs
+        vars:
+          TERRAFORM_DIR: terraform/bootstrap
+
+  gen-docs-check:
+    desc: Fail if any Terraform root README is stale or missing
+    cmds:
+      - task: tf:docs-check
+        vars:
+          TERRAFORM_DIR: terraform/network
+      - task: tf:docs-check
         vars:
           TERRAFORM_DIR: terraform/bootstrap
 ```
