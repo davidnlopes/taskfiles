@@ -141,7 +141,7 @@ tasks:
 | `apply` | Apply changes. |
 | `destroy` | Destroy all resources. |
 | `lock` | Record provider checksums for `TERRAFORM_LOCK_PLATFORMS`. |
-| `docs` | Install the pinned terraform-docs and generate `README.md` in `TERRAFORM_DIR` and in each module under its `modules` folder. |
+| `docs` | Install the pinned terraform-docs and generate `README.md` in `TERRAFORM_DIR` and, when it has a `modules` folder, in each module under it. |
 | `docs-check` | Fail if any of those `README.md` files is stale or missing. Rewrites nothing. |
 
 ### Terraform variables
@@ -159,7 +159,7 @@ tasks:
 | `TERRAFORM_APPLY_ARGS` | (empty) | Extra flags for `apply`. |
 | `TERRAFORM_DESTROY_ARGS` | (empty) | Extra flags for `destroy`. |
 | `TERRAFORM_TFLINT_ARGS` | (empty) | Extra flags for `tflint`, for example `--config=.tflint.hcl`. |
-| `TERRAFORM_DOCS_ARGS` | (empty) | Extra flags for `docs` and `docs-check`, for example `--recursive-path=submodules`. |
+| `TERRAFORM_DOCS_ARGS` | (empty) | Extra flags for `docs` and `docs-check`, for example `--recursive-path=submodules` to read modules from `submodules` instead of `modules`. |
 | `TOOLS_DIR` | `<root>/bin` | Directory `tflint` and terraform-docs are installed into. It is the Tools vertical's variable, shared by every vertical that installs a tool. |
 | `TERRAFORM_LOCK_PLATFORMS` | `linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64` | Platforms that `lock` records in `.terraform.lock.hcl`. |
 
