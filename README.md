@@ -173,6 +173,28 @@ To give Terraform an environment variable that your other tasks must not see, us
 
 The variables use the `TERRAFORM_` prefix, not `TF_`. Terraform reads `TF_*` environment variables itself. For example, `TF_WORKSPACE` overrides workspace selection.
 
+### Generate the READMEs of Terraform roots
+
+`docs` and `docs-check` document one root per call, the root named by `TERRAFORM_DIR`. Call them from your Taskfile. Do not define a task that wraps them, except the `gen-docs` aggregate below.
+
+- **One root:** call `tf:docs` from your Taskfile, and `tf:docs-check` from your quality gate.
+- **Several roots:** define a `gen-docs` task in your root Taskfile that calls `tf:docs` once per root, passing the root in `TERRAFORM_DIR`:
+
+```yaml
+tasks:
+  gen-docs:
+    desc: Generate the README.md of every Terraform root
+    cmds:
+      - task: tf:docs
+        vars:
+          TERRAFORM_DIR: terraform/network
+      - task: tf:docs
+        vars:
+          TERRAFORM_DIR: terraform/bootstrap
+```
+
+Each root has its own call, so every root is listed in the Taskfile, and none depends on recursion from a parent root.
+
 ## Go (`golang.yml`)
 
 `golang.yml` formats, lints, tests, and builds one Go module. It needs only the Go toolchain.
