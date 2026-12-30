@@ -363,29 +363,20 @@ tasks:
 
 Call the tools by path. When `PATH` is already set in the environment, Task keeps that value and ignores a `PATH` in a Taskfile's `env`.
 
-In an included Taskfile, refer to the tasks from the root namespace, for example `deps: [':install-kubectl']`.
+In an included Taskfile, refer to the tasks from the root namespace, for example `deps: [':install-terraform']`.
 
 | Task | Description |
 | --- | --- |
 | `install-ast-grep` | Install ast-grep `TOOLS_AST_GREP_VERSION`. |
-| `install-helm` | Install Helm `TOOLS_HELM_VERSION`. |
-| `install-kubectl` | Install kubectl `TOOLS_KUBECTL_VERSION`. |
-| `install-flux` | Install the Flux CLI `TOOLS_FLUX_VERSION`. |
 | `install-yq` | Install yq `TOOLS_YQ_VERSION`. |
 | `install-terraform` | Install Terraform `TOOLS_TERRAFORM_VERSION`. |
 | `install-packer` | Install Packer `TOOLS_PACKER_VERSION`. |
-| `install-talosctl` | Install talosctl `TOOLS_TALOSCTL_VERSION`. |
-| `install-kind` | Install kind `TOOLS_KIND_VERSION`. |
 | `install-tflint` | Install TFLint `TOOLS_TFLINT_VERSION`. |
-| `install-kubeconform` | Install kubeconform `TOOLS_KUBECONFORM_VERSION`. |
 | `install-actionlint` | Install actionlint `TOOLS_ACTIONLINT_VERSION`. |
-| `install-chainsaw` | Install Chainsaw `TOOLS_CHAINSAW_VERSION`. |
-| `install-kyverno` | Install the Kyverno CLI `TOOLS_KYVERNO_VERSION`. |
 | `install-yamllint` | Install yamllint `TOOLS_YAMLLINT_VERSION` as the standalone [go-yamllint](https://github.com/wasilibs/go-yamllint) binary. It needs no Python. |
 | `install-shellcheck` | Install ShellCheck `TOOLS_SHELLCHECK_VERSION`. |
 | `install-ansible-lint` | Install ansible-lint `TOOLS_ANSIBLE_LINT_VERSION`. |
 | `install-golangci-lint` | Install golangci-lint `TOOLS_GOLANGCI_LINT_VERSION`. |
-| `install-krr` | Install krr `TOOLS_KRR_VERSION`. krr publishes builds for Linux amd64 and macOS only. |
 
 ### Tools variables
 
@@ -393,24 +384,15 @@ In an included Taskfile, refer to the tasks from the root namespace, for example
 | --- | --- | --- |
 | `TOOLS_DIR` | `<root>/bin` | Directory the tools are installed into. |
 | `TOOLS_AST_GREP_VERSION` | `0.51.4` | ast-grep version. |
-| `TOOLS_HELM_VERSION` | `3.21.3` | Helm version, without the `v`. |
-| `TOOLS_KUBECTL_VERSION` | `1.33.13` | kubectl version. |
-| `TOOLS_FLUX_VERSION` | `2.9.4` | Flux CLI version. |
 | `TOOLS_YQ_VERSION` | `4.53.6` | yq version. |
 | `TOOLS_TERRAFORM_VERSION` | `1.15.9` | Terraform version. |
 | `TOOLS_PACKER_VERSION` | `1.16.0` | Packer version. |
-| `TOOLS_TALOSCTL_VERSION` | `1.13.9` | talosctl version. |
-| `TOOLS_KIND_VERSION` | `0.33.0` | kind version. |
 | `TOOLS_TFLINT_VERSION` | `0.66.0` | TFLint version. |
-| `TOOLS_KUBECONFORM_VERSION` | `0.8.0` | kubeconform version. |
 | `TOOLS_ACTIONLINT_VERSION` | `1.7.12` | actionlint version. |
-| `TOOLS_CHAINSAW_VERSION` | `0.2.15` | Chainsaw version. |
-| `TOOLS_KYVERNO_VERSION` | `1.20.0` | Kyverno CLI version. |
 | `TOOLS_GOLANGCI_LINT_VERSION` | `2.15.0` | golangci-lint version. |
-| `TOOLS_KRR_VERSION` | `1.31.3` | krr version. |
 | `TOOLS_PYTHON_BIN` | `python3` | Python executable that creates the virtual environment for ansible-lint. |
 | `TOOLS_YAMLLINT_VERSION` | `1.38.0` | yamllint version. |
 | `TOOLS_SHELLCHECK_VERSION` | `0.12.0` | ShellCheck version. |
 | `TOOLS_ANSIBLE_LINT_VERSION` | `26.11.1` | ansible-lint version. |
 
-Set a version the same way as any other variable, for example `TOOLS_KUBECTL_VERSION: '{{.TOOLS_KUBECTL_VERSION | default "1.34.2"}}'` in the `vars` of the include.
+Set a version the same way as any other variable, for example `TOOLS_TERRAFORM_VERSION: '{{.TOOLS_TERRAFORM_VERSION | default "1.16.0"}}'` in the `vars` of the include.
