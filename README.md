@@ -347,7 +347,7 @@ The variables avoid names that the Docker CLI reads from the environment. For ex
 
 ## Tools (`tools.yml`)
 
-`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, and `unzip`. `install-ansible-lint` is the only task that needs Python 3 with `venv`. It installs into the virtual environment `TOOLS_DIR/.venv`, with a link to the executable in `TOOLS_DIR`. Every `install-*` task is internal: it does not appear in `task --list`, and the task that needs its tool depends on it.
+`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, and `unzip`. `install-ansible-lint` is the only task that needs Python 3 with `venv`. It installs into the virtual environment `TOOLS_DIR/.venv`, with a link to the executable in `TOOLS_DIR`. Every `install-*` task except `install-yq` is internal: it does not appear in `task --list`, and the task that needs its tool depends on it. `install-yq` stays listed, because a workflow runs it from the command line.
 
 Include it with `flatten: true`, depend on the tools a task needs, and call them from `TOOLS_DIR`:
 

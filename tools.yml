@@ -22,7 +22,6 @@ tasks:
         install -m 0755 "$tmp/ast-grep" {{.dir}}/ast-grep
         rm -rf "$tmp"
   install-yq:
-    internal: true
     desc: Install the pinned yq into TOOLS_DIR
     run: when_changed
     vars:
