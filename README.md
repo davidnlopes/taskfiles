@@ -181,7 +181,6 @@ The variables use the `TERRAFORM_` prefix, not `TF_`. Terraform reads `TF_*` env
 | --- | --- |
 | `fmt` | Rewrite Go files with `gofmt -s`. |
 | `fmt-check` | Fail if `gofmt -s` would change any file. Rewrites nothing. |
-| `vet` | Run `go vet ./...`. |
 | `golangci` | Install the pinned golangci-lint and run `golangci-lint run ./...` in `GO_DIR`. |
 | `tidy` | Add missing and remove unused module requirements. |
 | `tidy-check` | Fail if `go mod tidy` would change `go.mod` or `go.sum`. Rewrites nothing. |
@@ -190,7 +189,7 @@ The variables use the `TERRAFORM_` prefix, not `TF_`. Terraform reads `TF_*` env
 | `cover-html` | Run tests and render the coverage profile as HTML. |
 | `build` | Build `GO_BUILD_PKG` into `GO_BUILD_OUTPUT`. |
 
-`vet` is internal: it does not appear in `task --list`, and `lint` runs it as a dependency.
+`vet` is internal: it does not appear in `task --list`, so depend on it from your own task to run it. `lint` runs the same `go vet ./...` command itself.
 
 ### Go variables
 
@@ -280,7 +279,6 @@ tasks:
 | --- | --- |
 | `yaml` | Run `yamllint --strict` over tracked `*.yml` and `*.yaml` files. yamllint reads the `.yamllint` file in `LINT_DIR`. |
 | `actions` | Run `actionlint` when `.github/workflows` holds tracked workflows. |
-| `shell` | Run `shellcheck` over tracked `*.sh` files. |
 | `ast-grep` | Run `ast-grep scan` with the project's `sgconfig.yml`, including hidden folders such as `.github`, but not `.git`. |
 | `ast-grep-test` | Run `ast-grep test --skip-snapshot-tests` with the project's `sgconfig.yml`. |
 
