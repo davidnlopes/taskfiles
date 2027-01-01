@@ -7,6 +7,7 @@ includes:
 
 tasks:
   init:
+    internal: true
     desc: Initialise the root module
     run: when_changed
     vars: &vars
@@ -30,6 +31,7 @@ tasks:
       - '{{.terraform}} init {{.TERRAFORM_INIT_ARGS}}'
 
   workspace:
+    internal: true
     desc: Select TERRAFORM_WORKSPACE, creating it if missing
     run: when_changed
     vars: *vars
@@ -105,6 +107,7 @@ tasks:
       - '{{.TOOLS_DIR | default (printf "%s/bin" .ROOT_DIR) | q}}/terraform-docs markdown table --output-file README.md --output-mode inject --output-check {{.TERRAFORM_DOCS_ARGS}} {{q .TERRAFORM_DIR}}'
 
   lint:
+    internal: true
     desc: Check formatting and validate the configuration
     vars: *vars
     deps:
@@ -152,6 +155,7 @@ tasks:
       - '{{.terraform}} destroy {{.var_file_args}} {{.auto_approve_arg}} {{.TERRAFORM_DESTROY_ARGS}}'
 
   lock:
+    internal: true
     desc: Record provider checksums for TERRAFORM_LOCK_PLATFORMS
     vars: *vars
     deps:
