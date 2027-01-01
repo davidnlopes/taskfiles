@@ -39,6 +39,7 @@ tasks:
 
   vet:
     desc: Run go vet on every package
+    internal: true
     vars: *vars
     cmds:
       - cd {{q .GO_DIR}} && {{.GO_BIN}} vet ./...

@@ -2,6 +2,7 @@ version: '3'
 
 tasks:
   install-ast-grep:
+    internal: true
     desc: Install the pinned ast-grep into TOOLS_DIR
     run: when_changed
     vars:
@@ -21,6 +22,7 @@ tasks:
         install -m 0755 "$tmp/ast-grep" {{.dir}}/ast-grep
         rm -rf "$tmp"
   install-yq:
+    internal: true
     desc: Install the pinned yq into TOOLS_DIR
     run: when_changed
     vars:
@@ -35,6 +37,7 @@ tasks:
       - chmod 0755 {{.dir}}/yq
 
   install-terraform:
+    internal: true
     desc: Install the pinned terraform into TOOLS_DIR
     run: when_changed
     vars:
@@ -53,6 +56,7 @@ tasks:
         rm -rf "$tmp"
 
   install-packer:
+    internal: true
     desc: Install the pinned packer into TOOLS_DIR
     run: when_changed
     vars:
@@ -70,6 +74,7 @@ tasks:
         install -m 0755 "$tmp/packer" {{.dir}}/packer
         rm -rf "$tmp"
   install-tflint:
+    internal: true
     desc: Install the pinned tflint into TOOLS_DIR
     run: when_changed
     vars:
@@ -88,6 +93,7 @@ tasks:
         install -m 0755 "$tmp/tflint" {{.dir}}/tflint
         rm -rf "$tmp"
   install-actionlint:
+    internal: true
     desc: Install the pinned actionlint into TOOLS_DIR
     run: when_changed
     vars:
@@ -106,6 +112,7 @@ tasks:
         install -m 0755 "$tmp/actionlint" {{.dir}}/actionlint
         rm -rf "$tmp"
   install-golangci-lint:
+    internal: true
     desc: Install the pinned golangci-lint into TOOLS_DIR
     run: when_changed
     vars:
@@ -124,6 +131,7 @@ tasks:
         install -m 0755 "$tmp/golangci-lint-{{.TOOLS_GOLANGCI_LINT_VERSION}}-{{OS}}-{{ARCH}}/golangci-lint" {{.dir}}/golangci-lint
         rm -rf "$tmp"
   install-yamllint:
+    internal: true
     desc: Install the pinned yamllint (go-yamllint binary) into TOOLS_DIR
     run: when_changed
     vars:
@@ -143,6 +151,7 @@ tasks:
         rm -rf "$tmp"
 
   install-shellcheck:
+    internal: true
     desc: Install the pinned shellcheck into TOOLS_DIR
     run: when_changed
     vars:
@@ -163,6 +172,7 @@ tasks:
         rm -rf "$tmp"
 
   install-ansible-lint:
+    internal: true
     desc: Install the pinned ansible-lint into a Python venv in TOOLS_DIR
     run: when_changed
     vars:

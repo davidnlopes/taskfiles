@@ -190,6 +190,8 @@ The variables use the `TERRAFORM_` prefix, not `TF_`. Terraform reads `TF_*` env
 | `cover-html` | Run tests and render the coverage profile as HTML. |
 | `build` | Build `GO_BUILD_PKG` into `GO_BUILD_OUTPUT`. |
 
+`vet` is internal: it does not appear in `task --list`, and `lint` runs it as a dependency.
+
 ### Go variables
 
 | Variable | Default | Description |
@@ -282,6 +284,8 @@ tasks:
 | `ast-grep` | Run `ast-grep scan` with the project's `sgconfig.yml`, including hidden folders such as `.github`, but not `.git`. |
 | `ast-grep-test` | Run `ast-grep test --skip-snapshot-tests` with the project's `sgconfig.yml`. |
 
+`shell` is internal: it does not appear in `task --list`, so depend on it from your own task to run it.
+
 ### Lint variables
 
 | Variable | Default | Description |
@@ -343,7 +347,7 @@ The variables avoid names that the Docker CLI reads from the environment. For ex
 
 ## Tools (`tools.yml`)
 
-`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, and `unzip`. `install-ansible-lint` is the only task that needs Python 3 with `venv`. It installs into the virtual environment `TOOLS_DIR/.venv`, with a link to the executable in `TOOLS_DIR`.
+`tools.yml` installs pinned command-line tools into one project directory, so every machine and CI runner uses the same versions. Each tool has its own task. A task skips when the installed tool already reports the pinned version, and reinstalls when you change the version. The tasks need `curl`, `tar`, and `unzip`. `install-ansible-lint` is the only task that needs Python 3 with `venv`. It installs into the virtual environment `TOOLS_DIR/.venv`, with a link to the executable in `TOOLS_DIR`. Every `install-*` task is internal: it does not appear in `task --list`, and the task that needs its tool depends on it.
 
 Include it with `flatten: true`, depend on the tools a task needs, and call them from `TOOLS_DIR`:
 

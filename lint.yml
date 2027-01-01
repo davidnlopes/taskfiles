@@ -32,6 +32,7 @@ tasks:
 
   shell:
     desc: Run shellcheck over the tracked .sh files
+    internal: true
     vars: *vars
     cmds:
       - task: tools:install-shellcheck
